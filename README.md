@@ -49,6 +49,8 @@ CLIENT_URL=http://localhost:5173
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 GEMINI_EMBEDDING_MODEL=text-embedding-004
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=openai/gpt-oss-20b
 MAX_FILE_SIZE_MB=15
 ```
 
