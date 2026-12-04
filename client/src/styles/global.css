@@ -1,0 +1,361 @@
+/* ==========================================================================
+   AI Study Copilot — Minimal Paper Stylesheet
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background-color: var(--bg-paper);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+/* Very light paper grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.text-muted {
+  color: var(--ink-muted);
+}
+
+.text-secondary {
+  color: var(--ink-secondary);
+}
+
+/* Subtle highlight */
+.marker-yellow {
+  background: var(--yellow-highlight);
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+}
+
+.marker-sage {
+  background: var(--sage-pastel);
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+}
+
+/* Notebook ruled lines (subtle) */
+.notebook-lines {
+  background-color: var(--bg-card-pure);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 33px,
+    rgba(197, 189, 176, 0.2) 33px,
+    rgba(197, 189, 176, 0.2) 34px
+  );
+  background-position: 0 12px;
+}
+
+/* Minimal Paper Card — airy padding, clean border */
+.paper-card {
+  background: var(--bg-card-pure);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-paper);
+}
+
+/* Emphasized Ink Card — used sparingly for primary focal areas */
+.ink-card {
+  background: var(--bg-card-pure);
+  border: 1.75px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-ink-xs);
+}
+
+/* Clean Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 0.56rem 1.1rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-ink);
+  background: var(--bg-card-pure);
+  color: var(--ink-primary);
+  transition: transform 0.12s var(--ease-snappy), background-color 0.12s ease, box-shadow 0.12s ease;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-ink-xs);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--blue-pastel);
+}
+
+.btn-cobalt {
+  background: var(--blue-cobalt);
+  color: #ffffff;
+}
+
+.btn-sage {
+  background: var(--sage-pastel);
+}
+
+.btn-yellow {
+  background: var(--yellow-soft);
+}
+
+.btn-peach {
+  background: var(--peach-pastel);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-paper-alt);
+  border-color: var(--border-warm);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.btn-lg {
+  padding: 0.78rem 1.5rem;
+  font-size: 0.96rem;
+}
+
+/* Inputs */
+.paper-input,
+.paper-select,
+.paper-textarea {
+  width: 100%;
+  padding: 0.62rem 0.85rem;
+  background: var(--bg-card-pure);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.paper-input:focus,
+.paper-select:focus,
+.paper-textarea:focus {
+  outline: none;
+  border-color: var(--border-ink);
+  box-shadow: 0 0 0 3px rgba(207, 226, 252, 0.55);
+}
+
+.paper-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 0.35rem;
+}
+
+/* Subtle Tags */
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+}
+
+.tag-blue {
+  background: var(--blue-soft);
+  border-color: var(--blue-border);
+  color: #1d4ed8;
+}
+
+.tag-sage {
+  background: var(--sage-soft);
+  border-color: #9ed7b0;
+  color: #147a40;
+}
+
+.tag-yellow {
+  background: var(--yellow-soft);
+  border-color: #e2cb69;
+  color: #6b5300;
+}
+
+.tag-peach {
+  background: var(--peach-soft);
+  border-color: #ebb092;
+  color: #9a3e17;
+}
+
+/* File Type Badge */
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.file-badge-pdf { background: var(--coral-badge); }
+.file-badge-docx { background: #2563eb; }
+.file-badge-pptx { background: #ea580c; }
+
+/* Segmented Control */
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-paper);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.segmented-option {
+  border: 1.5px solid transparent;
+  background: transparent;
+  padding: 0.34rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: all 0.14s ease;
+}
+
+.segmented-option:hover {
+  color: var(--ink-primary);
+}
+
+.segmented-option.active {
+  background: var(--blue-pastel);
+  border-color: var(--border-ink);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* Checkbox */
+.check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-ink);
+  background: var(--bg-card-pure);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.check-box.checked {
+  background: var(--green-check);
+  border-color: var(--green-check);
+  color: #ffffff;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 29, 26, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-paper);
+  border: 1.75px solid var(--border-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-ink-sm);
+}
+
+@media (max-width: 768px) {
+  .paper-card,
+  .ink-card {
+    padding: 1.05rem;
+  }
+}

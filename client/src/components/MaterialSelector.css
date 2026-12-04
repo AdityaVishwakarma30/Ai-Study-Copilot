@@ -1,0 +1,45 @@
+.mat-selector {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg-paper);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-sm);
+}
+
+.mat-selector-multi {
+  max-height: 170px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.45rem;
+  background: var(--bg-card-pure);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-sm);
+}
+
+.mat-selector-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.5rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.mat-selector-row:hover {
+  background: var(--bg-paper);
+}
+
+.mat-selector-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}

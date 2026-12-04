@@ -1,0 +1,35 @@
+{
+  "name": "ai-study-copilot-server",
+  "version": "1.0.0",
+  "description": "Backend API for AI Study Copilot (MERN + Gemini)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "mern",
+    "express",
+    "mongodb",
+    "study-copilot"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.0",
+    "mongoose": "^9.3.3",
+    "multer": "^2.5.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

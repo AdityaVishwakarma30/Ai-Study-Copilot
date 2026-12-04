@@ -1,0 +1,102 @@
+.code-explainer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.monaco-paper-wrap {
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.lang-picker-wrap {
+  position: relative;
+  min-width: 220px;
+}
+
+.lang-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--bg-card-pure);
+  border: 1.75px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-ink-sm);
+  z-index: 40;
+  padding: 0.45rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.lang-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0.35rem 0.45rem 0.15rem;
+}
+
+.lang-option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.38rem 0.55rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  font-size: 0.85rem;
+}
+
+.lang-option-btn:hover {
+  background: var(--bg-paper);
+}
+
+.lang-option-btn.active {
+  background: var(--blue-soft);
+  font-weight: 700;
+}
+
+.code-line-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-card-pure);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.code-line-item:hover {
+  border-color: var(--border-ink);
+  background: var(--bg-paper);
+}
+
+.code-line-item.selected {
+  border-color: var(--border-ink);
+  background: var(--blue-soft);
+}
+
+.code-line-num {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.12rem 0.42rem;
+  border-radius: 6px;
+  background: var(--yellow-soft);
+  border: 1px solid var(--border-ink);
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .code-explainer-grid {
+    grid-template-columns: 1fr;
+  }
+}

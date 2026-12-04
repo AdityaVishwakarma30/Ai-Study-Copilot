@@ -1,0 +1,60 @@
+/* ==========================================================================
+   AI Study Copilot — Minimal Warm Paper Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Warm Cream Paper Surfaces */
+  --bg-desk: #f6f2e9;
+  --bg-paper: #fbf8f1;
+  --bg-paper-alt: #f4efe4;
+  --bg-card: #fffdf9;
+  --bg-card-pure: #ffffff;
+  --bg-inset: #f9f6ee;
+
+  /* Ink & Borders */
+  --ink-primary: #1e1d1a;
+  --ink-secondary: #4c483f;
+  --ink-muted: #7b7569;
+  --ink-faint: #a8a194;
+  --border-ink: #1e1d1a;
+  --border-warm: #e4ddd0;
+  --border-dashed: #c5bdb0;
+
+  /* Soft Pastel Accents */
+  --blue-pastel: #cfe2fc;
+  --blue-soft: #eef5fe;
+  --blue-border: #9ec2f7;
+  --blue-cobalt: #2563eb;
+
+  --sage-pastel: #d7eedd;
+  --sage-soft: #eef8f1;
+  --green-check: #18a957;
+
+  --yellow-soft: #fff7cc;
+  --yellow-highlight: #fef08a;
+
+  --peach-pastel: #fce2d4;
+  --peach-soft: #fff4ee;
+
+  --coral-badge: #dc2626;
+  --coral-soft: #fef2f2;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: 'Caveat', 'Patrick Hand', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Gentle Tactile Shadows */
+  --shadow-ink-xs: 2px 2px 0px #1e1d1a;
+  --shadow-ink-sm: 3px 3px 0px #1e1d1a;
+  --shadow-paper: 0 1px 4px rgba(30, 29, 26, 0.04);
+
+  /* Transitions */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
