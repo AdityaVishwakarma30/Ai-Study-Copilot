@@ -390,6 +390,26 @@ export function StudyUIProvider({ children }) {
     }
   };
 
+  const deleteTopicProgress = async (id) => {
+    try {
+      await api.delete(`/progress/topics/${id}`);
+      setTopicProgress((prev) => prev.filter((item) => (item._id || item.id) !== id));
+      showToast('Topic progress deleted', 'peach');
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Could not delete topic progress'), 'peach');
+    }
+  };
+
+  const deleteStudySession = async (id) => {
+    try {
+      await api.delete(`/progress/sessions/${id}`);
+      setSessions((prev) => prev.filter((session) => (session._id || session.id) !== id));
+      showToast('Study history entry deleted', 'peach');
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Could not delete study history entry'), 'peach');
+    }
+  };
+
   const generateAiFlashcards = async (payload) => {
     const res = await api.post('/ai/flashcards/generate', payload, { timeout: 60000 });
     const created = res.data.flashcards || [];
@@ -469,7 +489,9 @@ export function StudyUIProvider({ children }) {
         toggleFlashcardSaved,
         topicProgress,
         updateTopicDifficulty,
+        deleteTopicProgress,
         sessions,
+        deleteStudySession,
         uploadModalOpen,
         setUploadModalOpen,
         uploadTargetContext,

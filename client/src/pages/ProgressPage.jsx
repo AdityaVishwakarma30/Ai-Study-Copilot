@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -14,7 +15,13 @@ import { useStudyUI } from '../context/StudyUIContext';
 
 export default function ProgressPage() {
   const navigate = useNavigate();
-  const { topicProgress, updateTopicDifficulty, sessions } = useStudyUI();
+  const {
+    topicProgress,
+    updateTopicDifficulty,
+    deleteTopicProgress,
+    sessions,
+    deleteStudySession,
+  } = useStudyUI();
 
   const hasActivity = topicProgress.length > 0 || sessions.length > 0;
 
@@ -99,20 +106,32 @@ export default function ProgressPage() {
                         </div>
                       </div>
 
-                      <div className="segmented-control">
-                        {['Easy', 'Okay', 'Difficult'].map((level) => (
-                          <button
-                            key={level}
-                            type="button"
-                            onClick={() =>
-                              updateTopicDifficulty(item.topic, level, item.subjectName || item.subject)
-                            }
-                            className={`segmented-option ${item.status === level ? 'active' : ''}`}
-                            style={{ padding: '0.2rem 0.55rem', fontSize: '0.74rem' }}
-                          >
-                            {level}
-                          </button>
-                        ))}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <div className="segmented-control">
+                          {['Easy', 'Okay', 'Difficult'].map((level) => (
+                            <button
+                              key={level}
+                              type="button"
+                              onClick={() =>
+                                updateTopicDifficulty(item.topic, level, item.subjectName || item.subject)
+                              }
+                              className={`segmented-option ${item.status === level ? 'active' : ''}`}
+                              style={{ padding: '0.2rem 0.55rem', fontSize: '0.74rem' }}
+                            >
+                              {level}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => deleteTopicProgress(item._id || item.id)}
+                          aria-label={`Delete progress for ${item.topic}`}
+                          title="Delete topic progress"
+                          style={{ padding: '0.25rem', color: 'var(--ink-muted)' }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -138,16 +157,27 @@ export default function ProgressPage() {
                       display: 'flex',
                       flexWrap: 'wrap',
                       justifyContent: 'space-between',
+                      alignItems: 'center',
                       gap: '0.5rem',
                       padding: '0.45rem 0',
                       borderBottom: '1px dashed var(--border-warm)',
                       fontSize: '0.88rem',
                     }}
                   >
-                    <span style={{ fontWeight: 500 }}>{s.activityLabel || s.activity}</span>
+                    <span style={{ fontWeight: 500, flex: 1 }}>{s.activityLabel || s.activity}</span>
                     <span className="text-muted" style={{ fontSize: '0.8rem' }}>
                       {new Date(s.studiedAt || s.createdAt).toLocaleDateString()} · {s.durationMinutes} mins
                     </span>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => deleteStudySession(s._id || s.id)}
+                      aria-label={`Delete history entry: ${s.activityLabel || s.activity}`}
+                      title="Delete history entry"
+                      style={{ padding: '0.25rem', color: 'var(--ink-muted)' }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
                   </div>
                 ))}
               </div>

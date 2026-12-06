@@ -61,4 +61,30 @@ const logStudySession = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, session });
 });
 
-module.exports = { getProgressOverview, upsertTopicProgress, logStudySession };
+// DELETE /api/progress/topics/:id
+const deleteTopicProgress = asyncHandler(async (req, res) => {
+  const deleted = await TopicProgress.findOneAndDelete({
+    _id: req.params.id,
+    user: req.user._id,
+  });
+  if (!deleted) throw new ApiError(404, 'Topic progress not found.');
+  res.json({ success: true, message: 'Topic progress deleted.' });
+});
+
+// DELETE /api/progress/sessions/:id
+const deleteStudySession = asyncHandler(async (req, res) => {
+  const deleted = await StudySession.findOneAndDelete({
+    _id: req.params.id,
+    user: req.user._id,
+  });
+  if (!deleted) throw new ApiError(404, 'Study session not found.');
+  res.json({ success: true, message: 'Study session deleted.' });
+});
+
+module.exports = {
+  getProgressOverview,
+  upsertTopicProgress,
+  logStudySession,
+  deleteTopicProgress,
+  deleteStudySession,
+};
