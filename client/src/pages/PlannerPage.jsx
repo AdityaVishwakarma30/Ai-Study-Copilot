@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus, RefreshCw } from 'lucide-react';
+import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import { useStudyUI } from '../context/StudyUIContext';
 
@@ -8,8 +8,10 @@ export default function PlannerPage() {
     subjects,
     exams,
     addExam,
+    deleteExam,
     tasks,
     toggleTask,
+    deleteTask,
     addTask,
     rescheduleIncompleteTasks,
     generateBalancedPlan,
@@ -87,10 +89,8 @@ export default function PlannerPage() {
               visibleTasks.map((task) => {
                 const taskId = task._id || task.id;
                 return (
-                  <button
+                  <div
                     key={taskId}
-                    type="button"
-                    onClick={() => toggleTask(taskId)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -99,30 +99,54 @@ export default function PlannerPage() {
                       borderRadius: 'var(--radius-sm)',
                       border: 'none',
                       background: 'transparent',
-                      textAlign: 'left',
                       width: '100%',
                     }}
                   >
-                    <span className={`check-box ${task.completed ? 'checked' : ''}`}>
-                      {task.completed && <Check size={12} strokeWidth={3} />}
-                    </span>
-                    <span style={{ color: 'var(--blue-cobalt)', fontWeight: 700, minWidth: 32, fontSize: '0.86rem' }}>
-                      {task.day}
-                    </span>
-                    <span
+                    <button
+                      type="button"
+                      onClick={() => toggleTask(taskId)}
                       style={{
                         flex: 1,
-                        fontSize: '0.92rem',
-                        textDecoration: task.completed ? 'line-through' : 'none',
-                        color: task.completed ? 'var(--ink-muted)' : 'var(--ink-primary)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.7rem',
+                        padding: 0,
+                        border: 'none',
+                        background: 'transparent',
+                        textAlign: 'left',
                       }}
                     >
-                      {task.title}
-                    </span>
+                      <span className={`check-box ${task.completed ? 'checked' : ''}`}>
+                        {task.completed && <Check size={12} strokeWidth={3} />}
+                      </span>
+                      <span style={{ color: 'var(--blue-cobalt)', fontWeight: 700, minWidth: 32, fontSize: '0.86rem' }}>
+                        {task.day}
+                      </span>
+                      <span
+                        style={{
+                          flex: 1,
+                          fontSize: '0.92rem',
+                          textDecoration: task.completed ? 'line-through' : 'none',
+                          color: task.completed ? 'var(--ink-muted)' : 'var(--ink-primary)',
+                        }}
+                      >
+                        {task.title}
+                      </span>
+                    </button>
                     <span className="text-muted" style={{ fontSize: '0.78rem' }}>
                       {task.difficulty}
                     </span>
-                  </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => deleteTask(taskId)}
+                      aria-label={`Delete ${task.title}`}
+                      title="Delete task"
+                      style={{ padding: '0.25rem', marginLeft: '0.35rem', color: 'var(--ink-muted)' }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 );
               })
             )}
@@ -194,7 +218,19 @@ export default function PlannerPage() {
                       <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{ex.title}</div>
                       <div className="text-muted" style={{ fontSize: '0.76rem' }}>{ex.date}</div>
                     </div>
-                    <span className="tag-pill tag-blue">in {ex.daysLeft}d</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span className="tag-pill tag-blue">in {ex.daysLeft}d</span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => deleteExam(ex._id || ex.id)}
+                        aria-label={`Delete ${ex.title}`}
+                        title="Delete exam"
+                        style={{ padding: '0.25rem', color: 'var(--ink-muted)' }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}

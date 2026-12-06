@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { StudyUIProvider, useStudyUI } from './context/StudyUIContext';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
@@ -17,6 +17,7 @@ import QuizGeneratorPage from './pages/QuizGeneratorPage';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, authLoading } = useStudyUI();
+  const location = useLocation();
 
   if (authLoading) {
     return (
@@ -37,7 +38,7 @@ function ProtectedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   return children;

@@ -307,6 +307,16 @@ export function StudyUIProvider({ children }) {
     }
   };
 
+  const deleteExam = async (id) => {
+    try {
+      await api.delete(`/exams/${id}`);
+      setExams((prev) => prev.filter((exam) => (exam._id || exam.id) !== id));
+      showToast('Exam deleted', 'peach');
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Could not delete exam'), 'peach');
+    }
+  };
+
   const toggleTask = async (id) => {
     const target = tasks.find((t) => (t._id || t.id) === id);
     if (!target) return;
@@ -315,6 +325,16 @@ export function StudyUIProvider({ children }) {
       setTasks((prev) => prev.map((t) => ((t._id || t.id) === id ? res.data.task : t)));
     } catch (err) {
       showToast(getApiErrorMessage(err, 'Could not update task'), 'peach');
+    }
+  };
+
+  const deleteTask = async (id) => {
+    try {
+      await api.delete(`/planner/tasks/${id}`);
+      setTasks((prev) => prev.filter((task) => (task._id || task.id) !== id));
+      showToast('Revision task deleted', 'peach');
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Could not delete task'), 'peach');
     }
   };
 
@@ -434,9 +454,11 @@ export function StudyUIProvider({ children }) {
         bulkDeleteMaterials,
         exams,
         addExam,
+        deleteExam,
         nextExam,
         tasks,
         toggleTask,
+        deleteTask,
         addTask,
         rescheduleIncompleteTasks,
         generateBalancedPlan,

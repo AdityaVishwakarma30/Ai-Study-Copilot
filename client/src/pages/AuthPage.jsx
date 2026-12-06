@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { StudyCopilotLogo, StudentMascot } from '../components/Doodles';
 import { useStudyUI } from '../context/StudyUIContext';
@@ -9,7 +9,13 @@ import './AuthPage.css';
 export default function AuthPage({ mode = 'login' }) {
   const isRegister = mode === 'register';
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, loginUser, registerUser } = useStudyUI();
+  const requestedPath = location.state?.from?.pathname;
+  const redirectPath =
+    typeof requestedPath === 'string' && requestedPath.startsWith('/') && !requestedPath.startsWith('//')
+      ? `${requestedPath}${location.state?.from?.search || ''}${location.state?.from?.hash || ''}`
+      : '/dashboard';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,7 +27,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={redirectPath} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -52,7 +58,7 @@ export default function AuthPage({ mode = 'login' }) {
           password,
         });
       }
-      navigate('/dashboard');
+      navigate(redirectPath, { replace: true });
     } catch (err) {
       setError(getApiErrorMessage(err, 'Authentication failed.'));
     } finally {
@@ -95,7 +101,11 @@ export default function AuthPage({ mode = 'login' }) {
               {isRegister ? 'Sign up' : 'Log in'}
             </h1>
             <p className="text-muted" style={{ margin: '0 0 1.25rem', fontSize: '0.88rem' }}>
-              {isRegister ? 'Set up your personal study workspace.' : 'Continue where you left off.'}
+              {requestedPath
+                ? 'Please log in to access that study feature.'
+                : isRegister
+                ? 'Set up your personal study workspace.'
+                : 'Continue where you left off.'}
             </p>
 
             {error && (
@@ -221,7 +231,7 @@ export default function AuthPage({ mode = 'login' }) {
               ) : (
                 <>
                   New here?{' '}
-                  <Link to="/register" style={{ fontWeight: 700, color: 'var(--blue-cobalt)' }}>
+                  <Link to="/register" state={location.state} style={{ fontWeight: 700, color: 'var(--blue-cobalt)' }}>
                     Create an account
                   </Link>
                 </>
