@@ -3,6 +3,32 @@
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
   align-items: start;
+  min-height: 0;
+  min-width: 0;
+}
+
+.code-explainer-grid > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.code-editor-panel {
+  align-content: start;
+}
+
+.code-explanation-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.95rem;
+  height: clamp(300px, calc(100vh - 260px), 760px);
+  overflow: hidden;
+}
+
+.code-explanation-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.25rem;
 }
 
 .monaco-paper-wrap {
@@ -98,5 +124,10 @@
 @media (max-width: 960px) {
   .code-explainer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .code-explanation-panel {
+    max-height: 70vh;
+    min-height: 320px;
   }
 }

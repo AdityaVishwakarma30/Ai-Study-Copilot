@@ -50,6 +50,8 @@ async function retrieveRelevantChunks({
   materialId = null,
   materialIds = null,
   topK = 5,
+  broad = false,
+  afterPage = 0,
 }) {
   const filter = { user: userId };
   if (Array.isArray(materialIds) && materialIds.length > 0) {
@@ -58,9 +60,14 @@ async function retrieveRelevantChunks({
     filter.material = materialId;
   }
 
-  const chunks = await DocumentChunk.find(filter)
+  let chunks = await DocumentChunk.find(filter)
     .select('material chunkIndex content pageNumber sectionTitle embedding')
     .lean();
+
+  if (broad && afterPage > 0) {
+    const laterChunks = chunks.filter((chunk) => (chunk.pageNumber || 1) > afterPage);
+    if (laterChunks.length) chunks = laterChunks;
+  }
 
   if (!chunks.length) {
     return [];
@@ -69,7 +76,7 @@ async function retrieveRelevantChunks({
   // Try generating a query embedding only if chunks have stored embeddings and API key is configured
   let queryEmbedding = [];
   const hasAnyEmbeddings = chunks.some((c) => Array.isArray(c.embedding) && c.embedding.length > 0);
-  if (hasAnyEmbeddings && env.geminiApiKey) {
+  if (!broad && hasAnyEmbeddings && env.geminiApiKey) {
     try {
       queryEmbedding = await generateEmbedding(query);
     } catch {
@@ -77,7 +84,14 @@ async function retrieveRelevantChunks({
     }
   }
 
-  const queryTokens = tokenize(query);
+  const queryTokens = broad ? [] : tokenize(query);
+
+  // For "start/next" teaching requests there is no useful search phrase.
+  // Walk the document in its original chunk order instead of returning an
+  // arbitrary set of zero-score chunks.
+  if (broad) {
+    chunks.sort((a, b) => (a.chunkIndex || 0) - (b.chunkIndex || 0));
+  }
 
   const scored = chunks.map((ch) => {
     const kw = keywordScore(queryTokens, ch.content);
@@ -89,7 +103,7 @@ async function retrieveRelevantChunks({
     return { ...ch, score };
   });
 
-  scored.sort((a, b) => b.score - a.score);
+  if (!broad) scored.sort((a, b) => b.score - a.score);
   const top = scored.slice(0, topK);
 
   // Attach material filenames (strictly owned by userId)

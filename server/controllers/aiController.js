@@ -71,12 +71,20 @@ const explainTopic = asyncHandler(async (req, res) => {
   const {
     topic,
     question,
+    previousTopic = '',
     mode = 'Exam-ready',
     language = 'English',
     length = 'Detailed',
   } = req.body;
 
-  const cleanTopic = (topic || question || '').trim();
+  const rawTopic = String(topic || question || '').trim();
+  const guidedStart = /^(start|begin|teach me|start teaching|start learning|padhai shuru|shuru karo)[.!\s]*$/i.test(rawTopic);
+  const guidedNext = /^(next|next topic|continue|go on|aage|aage padhao)[.!\s]*$/i.test(rawTopic);
+  const cleanTopic = guidedStart
+    ? 'the first major topic in the selected study material'
+    : guidedNext
+    ? 'the next not-yet-explained topic in the selected study material'
+    : rawTopic;
   if (!cleanTopic) {
     throw new ApiError(400, 'Please enter a topic or question to explain.');
   }
@@ -88,7 +96,11 @@ const explainTopic = asyncHandler(async (req, res) => {
 
   const prompt = buildExplanationPrompt({
     topic: cleanTopic,
-    question: question ? String(question).trim() : '',
+    question: guidedStart
+      ? 'Identify the first important concept actually present in the selected PDF/notes and teach it from the beginning.'
+      : guidedNext
+      ? `Continue from the next important concept in the selected PDF/notes. Avoid repeating this already explained topic: ${String(previousTopic || 'none')}.`
+      : question ? String(question).trim() : '',
     mode,
     language,
     length,

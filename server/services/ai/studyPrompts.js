@@ -3,6 +3,7 @@ const ApiError = require('../../utils/ApiError');
 function buildExplanationPrompt({ topic, question, mode, language, length, contextText }) {
   const target = question ? `${topic} — specifically answering: "${question}"` : topic;
 
+  const guided = /first major topic|next not-yet-explained topic/i.test(topic);
   const modeGuide =
     mode === 'Beginner'
       ? 'Use very simple everyday language and relatable analogies so a beginner grasps it immediately.'
@@ -18,7 +19,7 @@ function buildExplanationPrompt({ topic, question, mode, language, length, conte
   const lengthGuide =
     length === 'Short'
       ? 'Keep the summary concise (2-3 crisp sentences) and provide 2-3 short bullet points.'
-      : 'Provide a detailed, well-structured explanation with 4-5 key points and pros/cons.';
+      : 'Teach like a patient classroom teacher. Provide a substantial, well-structured explanation: start with prerequisites or intuition, define terms, explain the mechanism step by step, and give a worked example or relatable scenario. Include common confusion, a recap, and 4-6 useful key points. Avoid vague one-paragraph summaries.';
 
   return `You are an expert college tutor helping an MCA student.
 Topic to explain: ${target}
@@ -27,6 +28,8 @@ Language: ${language} (${langGuide})
 Length: ${length} (${lengthGuide})
 
 ${contextText ? `Student's uploaded study notes context:\n"""\n${contextText}\n"""\nPrioritize accuracy with these notes.` : 'No document selected; explain from standard computer science / academic knowledge.'}
+
+${guided ? 'This is a guided lesson request. Identify a real topic from the provided notes and teach it fully. For the first topic, begin at the start of the material. For the next topic, move forward beyond the previous topic named in the question. Never answer with only a topic list. Ground claims in the notes.' : 'Use the selected notes as the primary source, and teach the requested concept with a relevant example.'}
 
 Return strictly valid JSON matching this exact structure:
 {

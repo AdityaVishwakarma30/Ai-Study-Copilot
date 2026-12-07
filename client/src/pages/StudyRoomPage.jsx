@@ -32,7 +32,9 @@ export default function StudyRoomPage() {
     const chosenLang = override.language || language;
     const chosenLen = override.length || lengthPref;
     const activeMat = materials.find((m) => (m._id || m.id) === selection.materialId);
-    const chosenTopic = (override.topic ?? topicInput).trim() || activeMat?.module || activeMat?.title || '';
+    const enteredTopic = (override.topic ?? topicInput).trim();
+    const hasSelectedMaterial = selection.selectionMode !== 'none';
+    const chosenTopic = enteredTopic || (hasSelectedMaterial ? (explanation ? 'next' : 'start') : activeMat?.module || activeMat?.title || '');
 
     if (!chosenTopic) {
       setError('Enter a topic or question, or select an uploaded material first.');
@@ -50,6 +52,7 @@ export default function StudyRoomPage() {
           mode: chosenMode,
           language: chosenLang,
           length: chosenLen,
+          previousTopic: explanation?.title || '',
         },
         { timeout: 60000 }
       );

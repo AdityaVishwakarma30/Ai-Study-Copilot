@@ -354,7 +354,7 @@ export default function CodeExplainerPage() {
 
       <div className="code-explainer-grid">
         {/* LEFT PANEL: MONACO CODE EDITOR */}
-        <section className="ink-card" style={{ display: 'grid', gap: '0.9rem' }}>
+        <section className="ink-card code-editor-panel" style={{ display: 'grid', gap: '0.9rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
             <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '1rem' }}>
               <Code2 size={18} color="var(--blue-cobalt)" />
@@ -379,7 +379,11 @@ export default function CodeExplainerPage() {
                 fontSize: 13,
                 lineNumbers: 'on',
                 scrollBeyondLastLine: false,
-                wordWrap: 'on',
+                // Keep each source line on one visual line; Monaco scrolls
+                // horizontally instead of moving the next character below.
+                wordWrap: 'off',
+                scrollBeyondLastColumn: 4,
+                scrollbar: { alwaysConsumeMouseWheel: true },
                 padding: { top: 10, bottom: 10 },
                 automaticLayout: true,
               }}
@@ -441,12 +445,13 @@ export default function CodeExplainerPage() {
         </section>
 
         {/* RIGHT PANEL: LIVE AI EXPLANATION */}
-        <section className="paper-card" style={{ display: 'grid', gap: '0.95rem' }}>
+        <section className="paper-card code-explanation-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
             <strong style={{ fontSize: '1.05rem' }}>Live AI Explanation</strong>
             {analyzing && <span className="tag-pill tag-blue">Analyzing...</span>}
           </div>
 
+          <div className="code-explanation-scroll">
           {!code.trim() ? (
             <EmptyState
               title="Start typing or pasting code"
@@ -528,6 +533,7 @@ export default function CodeExplainerPage() {
               )}
             </>
           ) : null}
+          </div>
         </section>
       </div>
     </AppLayout>

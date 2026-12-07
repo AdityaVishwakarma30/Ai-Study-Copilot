@@ -95,6 +95,9 @@ const askNotes = asyncHandler(async (req, res) => {
   }
 
   const resolvedScope = scope === 'all' ? 'all' : 'selected';
+  const startTeaching = /^(start|start teaching|begin|teach me|start learning|padhai shuru|shuru karo|notes se padhai|teach me from my notes)[.!\s]*$/i.test(cleanQuestion);
+  const continueTeaching = /^(next|next topic|continue|go on|aage|aage padhao|next please)[.!\s]*$/i.test(cleanQuestion);
+  const guidedStudy = startTeaching || continueTeaching;
   let targetMaterialIds = null;
   let primaryMaterialId = null;
 
@@ -136,13 +139,34 @@ const askNotes = asyncHandler(async (req, res) => {
     cleanQuestion
   );
 
+  let priorMessages = [];
+  if (guidedStudy && session) {
+    priorMessages = await ChatMessage.find({ session: session._id, user: req.user._id })
+      .sort({ createdAt: -1 }).limit(12).lean();
+    priorMessages.reverse();
+  }
+
   let retrieved = [];
+  const coveredPages = continueTeaching
+    ? priorMessages
+        .filter((message) => message.role === 'assistant')
+        .flatMap((message) => message.sources || [])
+        .filter((source) => !targetMaterialIds?.length || !source.material || targetMaterialIds.some((id) => String(id) === String(source.material)))
+        .map((source) => Number(source.pageNumber) || 0)
+    : [];
+  // Page numbers are only a useful continuation cursor for one selected file;
+  // in a folder or all-notes scope each document has its own page sequence.
+  const lastCoveredPage = resolvedScope === 'selected' && targetMaterialIds?.length === 1
+    ? Math.max(0, ...coveredPages)
+    : 0;
   if (resolvedScope === 'all' || (Array.isArray(targetMaterialIds) && targetMaterialIds.length > 0)) {
     retrieved = await retrieveRelevantChunks({
       userId: req.user._id,
-      query: cleanQuestion,
+      query: guidedStudy ? '' : cleanQuestion,
       materialIds: resolvedScope === 'all' ? null : targetMaterialIds,
       topK: env.aiProvider === 'groq' ? 3 : 5,
+      broad: guidedStudy,
+      afterPage: lastCoveredPage,
     });
   }
 
@@ -187,22 +211,35 @@ const askNotes = asyncHandler(async (req, res) => {
 
   const userPreferredLang = req.user.preferredLanguage || 'English';
 
+  const previousStudy = priorMessages.length
+    ? priorMessages.map((message) => `${message.role}: ${message.content}`).join('\n')
+    : 'No earlier study conversation.';
+  const guidedInstruction = startTeaching
+    ? 'The student said START. Teach the first major topic found in the provided excerpts as a patient teacher. Begin with a simple roadmap, then teach the first concept.'
+    : continueTeaching
+    ? 'The student said NEXT. Continue with the next not-yet-taught topic from the excerpts, using the prior conversation and source pages to avoid repeating already taught material. If all excerpts were covered, teach the next useful subtopic from the available excerpts.'
+    : '';
+
   const prompt = `You are AI Study Copilot helping an MCA/college student.
 
 Rules:
 1. If the student asks a subject/notes question, base your answer strictly on the Excerpts below. Do NOT invent facts outside the excerpts. If the answer is not in the excerpts (and they didn't solely ask for YouTube links), set "foundInNotes": false and clearly say it was not found in their uploaded notes.
 2. If the student asks for YouTube videos, playlists, or channels (or asks to learn a topic AND suggests videos), set "wantsYouTube": true and generate 1-3 focused YouTube search queries in "youtubeQueries" tailored to beginner-friendly tutorials and their preferred language (${userPreferredLang}, or Hindi/Hinglish/English if mentioned in the question).
 3. If the student asks for Hinglish, write "answer" in natural Hinglish; otherwise write in clear English.
+4. Teach like a patient, effective classroom teacher. For normal study questions, give a substantial, well-organized explanation: explain the idea in plain language, define important terms, walk through how/why it works, and include a relevant concrete example (worked steps or a small scenario). End with a short recap or one quick check-your-understanding question. Keep an explicitly requested short/marks answer concise.
+5. ${guidedInstruction || 'Answer the exact question and use a concrete example when it helps understanding.'} For guided teaching, select topics only from the uploaded excerpts, explain them fully, and do not just list headings.
 
 Excerpts:
 ${excerptsBlock}
 
 Student Question: "${cleanQuestion}"
+Previous study conversation (use for continuity only):
+${previousStudy}
 
 Return strictly valid JSON:
 {
   "foundInNotes": true,
-  "answer": "Clear answer grounded in notes (or helpful intro to the recommended learning resources)",
+  "answer": "Detailed teacher-style answer grounded in notes, with a clear explanation and relevant example",
   "usedIndices": [0],
   "wantsYouTube": ${asksForYouTube},
   "youtubeLanguage": "English | Hindi | Hinglish",
