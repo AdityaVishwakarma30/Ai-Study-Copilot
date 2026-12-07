@@ -38,6 +38,10 @@
   background: #ffffff;
 }
 
+.monaco-paper-wrap .monaco-editor textarea.inputarea {
+  font-family: var(--font-mono) !important;
+}
+
 .lang-picker-wrap {
   position: relative;
   min-width: 220px;

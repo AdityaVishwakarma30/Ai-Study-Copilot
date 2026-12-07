@@ -14,6 +14,8 @@ import {
   ClipboardCheck,
   UserCircle,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   X,
   Plus,
 } from 'lucide-react';
@@ -46,8 +48,31 @@ const MOBILE_TABS = [
 
 export default function AppLayout({ title = 'Dashboard', subtitle, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('study_copilot_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const { user, setUploadModalOpen, toast } = useStudyUI();
   const location = useLocation();
+
+  const handleToggleSidebar = () => {
+    if (window.innerWidth <= 960) {
+      setSidebarOpen((prev) => !prev);
+    } else {
+      setDesktopCollapsed((prev) => {
+        const next = !prev;
+        try {
+          localStorage.setItem('study_copilot_sidebar_collapsed', String(next));
+        } catch {
+          // Ignore storage errors
+        }
+        return next;
+      });
+    }
+  };
 
   const toastBg =
     toast?.tone === 'sage'
@@ -57,7 +82,7 @@ export default function AppLayout({ title = 'Dashboard', subtitle, children }) {
       : 'var(--blue-pastel)';
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${desktopCollapsed ? 'sidebar-collapsed' : ''}`}>
       {sidebarOpen && (
         <div
           className="mobile-sidebar-backdrop"
@@ -118,11 +143,17 @@ export default function AppLayout({ title = 'Dashboard', subtitle, children }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <button
               type="button"
-              className="btn btn-ghost btn-sm mobile-menu-btn"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open navigation menu"
+              className="btn btn-ghost btn-sm sidebar-toggle-btn"
+              onClick={handleToggleSidebar}
+              aria-label={desktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              title={desktopCollapsed ? 'Show sidebar' : 'Hide sidebar'}
             >
-              <Menu size={18} />
+              <span className="hide-on-mobile-icon">
+                {desktopCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+              </span>
+              <span className="show-on-mobile-icon">
+                <Menu size={18} />
+              </span>
             </button>
             <div>
               <h1 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>{title}</h1>

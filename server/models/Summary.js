@@ -19,6 +19,11 @@ const summarySchema = new mongoose.Schema(
       enum: ['short', 'detailed', 'unitWise', 'definitions', 'revisionPoints', 'topicBreakdown'],
       required: true,
     },
+    language: {
+      type: String,
+      enum: ['English', 'Hinglish'],
+      default: 'English',
+    },
     title: {
       type: String,
       required: true,

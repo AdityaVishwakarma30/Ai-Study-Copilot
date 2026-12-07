@@ -25,6 +25,9 @@ export default function AuthPage({ mode = 'login' }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
+  const successNotice =
+    !isRegister ? location.state?.verifiedMessage || location.state?.resetMessage || '' : '';
 
   if (isAuthenticated) {
     return <Navigate to={redirectPath} replace />;
@@ -43,15 +46,23 @@ export default function AuthPage({ mode = 'login' }) {
 
     setSubmitting(true);
     setError('');
+    setUnverifiedEmail('');
     try {
       if (isRegister) {
-        await registerUser({
+        const res = await registerUser({
           name: name.trim(),
           email: email.trim(),
           password,
           program: program.trim(),
           college: college.trim(),
         });
+        if (res?.requiresVerification) {
+          navigate('/verify-email', {
+            replace: true,
+            state: { email: res.email || email.trim(), fromRegister: true },
+          });
+          return;
+        }
       } else {
         await loginUser({
           email: email.trim(),
@@ -60,6 +71,9 @@ export default function AuthPage({ mode = 'login' }) {
       }
       navigate(redirectPath, { replace: true });
     } catch (err) {
+      if (err?.response?.data?.requiresVerification) {
+        setUnverifiedEmail(err.response.data.email || email.trim());
+      }
       setError(getApiErrorMessage(err, 'Authentication failed.'));
     } finally {
       setSubmitting(false);
@@ -108,6 +122,22 @@ export default function AuthPage({ mode = 'login' }) {
                 : 'Continue where you left off.'}
             </p>
 
+            {successNotice && (
+              <div
+                style={{
+                  background: 'var(--sage-soft)',
+                  border: '1.5px solid #86c79c',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: '0.55rem 0.85rem',
+                  fontSize: '0.84rem',
+                  color: '#176639',
+                  marginBottom: '1rem',
+                }}
+              >
+                {successNotice}
+              </div>
+            )}
+
             {error && (
               <div
                 style={{
@@ -120,7 +150,22 @@ export default function AuthPage({ mode = 'login' }) {
                   marginBottom: '1rem',
                 }}
               >
-                {error}
+                <div>{error}</div>
+                {unverifiedEmail && (
+                  <Link
+                    to="/verify-email"
+                    state={{ email: unverifiedEmail }}
+                    style={{
+                      display: 'inline-block',
+                      marginTop: '0.35rem',
+                      fontWeight: 700,
+                      color: 'var(--blue-cobalt)',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Verify your email with OTP →
+                  </Link>
+                )}
               </div>
             )}
 
@@ -177,7 +222,22 @@ export default function AuthPage({ mode = 'login' }) {
               </div>
 
               <div>
-                <label className="paper-label">Password</label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label className="paper-label" style={{ marginBottom: '0.35rem' }}>Password</label>
+                  {!isRegister && (
+                    <Link
+                      to="/forgot-password"
+                      style={{
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        color: 'var(--blue-cobalt)',
+                        marginBottom: '0.35rem',
+                      }}
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
                 <div style={{ position: 'relative' }}>
                   <input
                     type={showPassword ? 'text' : 'password'}

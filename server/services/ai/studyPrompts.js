@@ -59,7 +59,7 @@ function validateExplanationPayload(data) {
   };
 }
 
-function buildSummaryPrompt({ documentName, summaryType, contextText }) {
+function buildSummaryPrompt({ documentName, summaryType, language = 'English', contextText }) {
   const schemaHint = {
     short: '{ "summary": "A concise 1-paragraph summary (4-6 sentences)" }',
     detailed: '{ "summary": "A comprehensive multi-paragraph summary covering all major concepts" }',
@@ -69,8 +69,14 @@ function buildSummaryPrompt({ documentName, summaryType, contextText }) {
     topicBreakdown: '{ "items": [{ "unit": "Topic name", "summary": "Focused breakdown of this topic" }] }',
   }[summaryType] || '{ "summary": "Concise summary" }';
 
+  const langGuide =
+    language === 'Hinglish'
+      ? 'Write all summary explanations, definitions, and bullet points in natural Hinglish (Hindi written in Roman/English script mixed with clear English technical terms).'
+      : 'Write in clear, readable academic English.';
+
   return `Summarize the following study material: "${documentName}".
 Summary format requested: ${summaryType}.
+Language: ${language} (${langGuide})
 
 Study material text:
 """

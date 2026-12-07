@@ -16,7 +16,7 @@ const SUMMARY_MODES = [
 ];
 
 export default function SummarizerPage() {
-  const { materials, selectedMaterialId, setUploadModalOpen, showToast } = useStudyUI();
+  const { user, materials, selectedMaterialId, setUploadModalOpen, showToast } = useStudyUI();
   const [selection, setSelection] = useState({
     selectionMode: 'single',
     materialId: selectedMaterialId || materials[0]?._id || materials[0]?.id || '',
@@ -25,6 +25,9 @@ export default function SummarizerPage() {
     folderId: '',
   });
   const [summaryType, setSummaryType] = useState('short');
+  const [language, setLanguage] = useState(
+    user.preferredLanguage === 'Hinglish' ? 'Hinglish' : 'English'
+  );
   const [summaryDoc, setSummaryDoc] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,8 +35,9 @@ export default function SummarizerPage() {
 
   const activeMat = materials.find((m) => (m._id || m.id) === selection.materialId) || materials[0];
 
-  const generateSummary = async (typeOverride, forceRegenerate = false) => {
+  const generateSummary = async (typeOverride, forceRegenerate = false, langOverride) => {
     const targetType = typeOverride || summaryType;
+    const targetLang = langOverride || language;
     const payload = buildSelectionPayload(selection);
     if (!payload.materialId && !(payload.materialIds?.length) && !payload.folderId && !payload.subjectId) {
       setError('Please select a file, multiple files, or a folder first.');
@@ -48,6 +52,7 @@ export default function SummarizerPage() {
         {
           ...payload,
           summaryType: targetType,
+          language: targetLang,
           forceRegenerate,
         },
         { timeout: 60000 }
@@ -140,20 +145,40 @@ export default function SummarizerPage() {
             />
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-              <div className="segmented-control">
-                {SUMMARY_MODES.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setSummaryType(tab.id);
-                      generateSummary(tab.id, false);
-                    }}
-                    className={`segmented-option ${summaryType === tab.id ? 'active' : ''}`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.6rem' }}>
+                <div className="segmented-control">
+                  {SUMMARY_MODES.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setSummaryType(tab.id);
+                        generateSummary(tab.id, false);
+                      }}
+                      className={`segmented-option ${summaryType === tab.id ? 'active' : ''}`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="segmented-control">
+                  {['English', 'Hinglish'].map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => {
+                        setLanguage(lang);
+                        if (summaryDoc) {
+                          generateSummary(summaryType, false, lang);
+                        }
+                      }}
+                      className={`segmented-option ${language === lang ? 'active' : ''}`}
+                    >
+                      {lang}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <button

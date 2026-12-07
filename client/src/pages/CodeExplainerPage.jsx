@@ -80,6 +80,7 @@ export default function CodeExplainerPage() {
   const requestSeqRef = useRef(0);
   const abortRef = useRef(null);
   const lineAbortRef = useRef(null);
+  const editorRef = useRef(null);
 
   const runLiveAnalysis = async (targetCode, targetProgLang, targetExpLang) => {
     const trimmed = targetCode.trim();
@@ -148,6 +149,13 @@ export default function CodeExplainerPage() {
       setSelectedLine(null);
       setLineDetail(null);
     }
+  };
+
+  const setEditorCode = (next) => {
+    if (editorRef.current && editorRef.current.getValue() !== next) {
+      editorRef.current.setValue(next);
+    }
+    handleCodeChange(next);
   };
 
   const handleSelectLine = async (lineItem) => {
@@ -310,17 +318,17 @@ export default function CodeExplainerPage() {
         </div>
 
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-sm" onClick={() => handleCodeChange(SAMPLE_SNIPPETS.Java)}>
+          <button type="button" className="btn btn-sm" onClick={() => setEditorCode(SAMPLE_SNIPPETS.Java)}>
             Java Sample
           </button>
-          <button type="button" className="btn btn-sm" onClick={() => handleCodeChange(SAMPLE_SNIPPETS.SQL)}>
+          <button type="button" className="btn btn-sm" onClick={() => setEditorCode(SAMPLE_SNIPPETS.SQL)}>
             SQL Sample
           </button>
-          <button type="button" className="btn btn-sm" onClick={() => handleCodeChange(SAMPLE_SNIPPETS.JSON)}>
+          <button type="button" className="btn btn-sm" onClick={() => setEditorCode(SAMPLE_SNIPPETS.JSON)}>
             JSON Sample
           </button>
           {code && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleCodeChange('')}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditorCode('')}>
               Clear
             </button>
           )}
@@ -371,17 +379,22 @@ export default function CodeExplainerPage() {
             <Editor
               height="290px"
               language={monacoLanguage}
-              value={code}
+              defaultValue=""
+              onMount={(editor) => {
+                editorRef.current = editor;
+              }}
               onChange={handleCodeChange}
               theme="light"
               options={{
                 minimap: { enabled: false },
                 fontSize: 13,
+                fontFamily: "'JetBrains Mono', Consolas, 'Courier New', monospace",
                 lineNumbers: 'on',
                 scrollBeyondLastLine: false,
                 // Keep each source line on one visual line; Monaco scrolls
                 // horizontally instead of moving the next character below.
                 wordWrap: 'off',
+                wrappingIndent: 'none',
                 scrollBeyondLastColumn: 4,
                 scrollbar: { alwaysConsumeMouseWheel: true },
                 padding: { top: 10, bottom: 10 },

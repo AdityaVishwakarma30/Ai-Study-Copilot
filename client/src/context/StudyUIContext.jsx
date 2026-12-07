@@ -109,6 +109,10 @@ export function StudyUIProvider({ children }) {
 
   const registerUser = async (payload) => {
     const res = await api.post('/auth/register', payload);
+    if (res.data.requiresVerification) {
+      showToast(res.data.message || 'Verification OTP sent to your email', 'blue');
+      return res.data;
+    }
     localStorage.setItem(TOKEN_KEY, res.data.token);
     setUser(res.data.user);
     setIsAuthenticated(true);

@@ -16,6 +16,8 @@ const env = {
   groqApiKey: process.env.GROQ_API_KEY || '',
   groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
   youtubeApiKey: process.env.YOUTUBE_API_KEY || '',
+  emailUser: process.env.EMAIL_USER || '',
+  emailAppPassword: process.env.EMAIL_APP_PASSWORD || '',
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 15,
 };
 

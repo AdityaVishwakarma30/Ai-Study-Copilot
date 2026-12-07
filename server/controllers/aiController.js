@@ -137,7 +137,8 @@ const explainTopic = asyncHandler(async (req, res) => {
 
 // POST /api/ai/summarize
 const summarizeMaterial = asyncHandler(async (req, res) => {
-  const { summaryType = 'short', forceRegenerate = false } = req.body;
+  const { summaryType = 'short', language = 'English', forceRegenerate = false } = req.body;
+  const chosenLang = language === 'Hinglish' ? 'Hinglish' : 'English';
 
   const {
     material,
@@ -152,10 +153,16 @@ const summarizeMaterial = asyncHandler(async (req, res) => {
   }
 
   if (!forceRegenerate && readyMaterials.length === 1) {
+    const langFilter =
+      chosenLang === 'Hinglish'
+        ? { language: 'Hinglish' }
+        : { $or: [{ language: 'English' }, { language: { $exists: false } }] };
+
     const existing = await Summary.findOne({
       user: req.user._id,
       material: material._id,
       summaryType,
+      ...langFilter,
     }).sort({ createdAt: -1 });
     if (existing) {
       return res.json({ success: true, summary: existing, cached: true, skippedFiles });
@@ -165,6 +172,7 @@ const summarizeMaterial = asyncHandler(async (req, res) => {
   const prompt = buildSummaryPrompt({
     documentName: selectionLabel || material.originalFileName,
     summaryType,
+    language: chosenLang,
     contextText,
   });
 
@@ -178,6 +186,7 @@ const summarizeMaterial = asyncHandler(async (req, res) => {
     user: req.user._id,
     material: material._id,
     summaryType,
+    language: chosenLang,
     title: `${selectionLabel || material.originalFileName} — ${summaryType}`,
     content: validatedContent,
   });
