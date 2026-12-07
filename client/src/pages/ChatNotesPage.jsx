@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Send, FileText, AlertCircle, Plus, RotateCw, PlayCircle, ExternalLink } from 'lucide-react';
+import { Send, FileText, AlertCircle, Plus, RotateCw, PlayCircle, ExternalLink, UploadCloud } from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import EmptyState from '../components/EmptyState';
 import MaterialSelector, { buildSelectionPayload } from '../components/MaterialSelector';
@@ -14,7 +14,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function ChatNotesPage() {
-  const { materials, selectedMaterialId, setUploadModalOpen, showToast } = useStudyUI();
+  const { materials, selectedMaterialId, openUploadModal, showToast } = useStudyUI();
   const [scope, setScope] = useState('selected');
   const [selection, setSelection] = useState({
     selectionMode: 'single',
@@ -105,10 +105,10 @@ export default function ChatNotesPage() {
     >
       {materials.length === 0 ? (
         <EmptyState
-          title="Upload notes before chatting"
-          description="Ask My Notes searches your uploaded PDFs, DOCX, and PPTX files and cites exact pages."
+          title="Add material to My Materials"
+          description="Ask Notes answers from files and folders saved in My Materials. Upload a PDF, DOCX, or PPTX to get started."
           actionLabel="Upload Notes"
-          onAction={() => setUploadModalOpen(true)}
+          onAction={() => openUploadModal()}
         />
       ) : (
         <>
@@ -140,10 +140,16 @@ export default function ChatNotesPage() {
                 </button>
               </div>
 
-              <button type="button" className="btn btn-sm" onClick={handleNewChat}>
-                <Plus size={14} />
-                New Chat
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <button type="button" className="btn btn-sm" onClick={() => openUploadModal()}>
+                  <UploadCloud size={14} />
+                  Upload File
+                </button>
+                <button type="button" className="btn btn-sm" onClick={handleNewChat}>
+                  <Plus size={14} />
+                  New Chat
+                </button>
+              </div>
             </div>
 
             {scope === 'selected' && (
