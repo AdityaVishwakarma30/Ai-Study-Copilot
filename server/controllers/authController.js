@@ -95,7 +95,7 @@ const register = asyncHandler(async (req, res) => {
 
     await sendOtpEmail({ to: existing.email, name: existing.name, otp });
 
-
+    console.log('[REGISTER] Sending 200 response to frontend');
 
     return res.status(200).json({
       success: true,
