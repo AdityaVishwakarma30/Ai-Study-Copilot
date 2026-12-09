@@ -118,6 +118,8 @@ const register = asyncHandler(async (req, res) => {
     emailVerificationLastSentAt: new Date(),
   });
 
+  console.log('[REGISTER] User created. Sending OTP email...');
+
   try {
     await sendOtpEmail({ to: user.email, name: user.name, otp });
   } catch (err) {
