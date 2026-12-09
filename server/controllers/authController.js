@@ -95,6 +95,8 @@ const register = asyncHandler(async (req, res) => {
 
     await sendOtpEmail({ to: existing.email, name: existing.name, otp });
 
+
+
     return res.status(200).json({
       success: true,
       requiresVerification: true,
@@ -126,6 +128,8 @@ const register = asyncHandler(async (req, res) => {
     await User.deleteOne({ _id: user._id }).catch(() => { });
     throw err;
   }
+
+  console.log('[REGISTER] Sending 201 response to frontend');
 
   res.status(201).json({
     success: true,
