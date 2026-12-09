@@ -18,6 +18,9 @@ const env = {
   youtubeApiKey: process.env.YOUTUBE_API_KEY || '',
   emailUser: process.env.EMAIL_USER || '',
   emailAppPassword: process.env.EMAIL_APP_PASSWORD || '',
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  brevoSenderEmail: process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_USER || '',
+  brevoSenderName: process.env.BREVO_SENDER_NAME || 'AI Study Copilot',
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 15,
 };
 
