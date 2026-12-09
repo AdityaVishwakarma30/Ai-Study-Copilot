@@ -1,5 +1,20 @@
 const ApiError = require('../../utils/ApiError');
 
+function stripMarkdownSymbols(text = '') {
+  return String(text)
+    .replace(/\r\n/g, '\n')
+    .replace(/```[\w-]*\n?/g, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,;:!?])/g, '$1$2')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+    .replace(/^\s*[-*_]{3,}\s*$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function buildExplanationPrompt({ topic, question, mode, language, length, contextText }) {
   const target = question ? `${topic} — specifically answering: "${question}"` : topic;
 
@@ -19,13 +34,15 @@ function buildExplanationPrompt({ topic, question, mode, language, length, conte
   const lengthGuide =
     length === 'Short'
       ? 'Keep the summary concise (2-3 crisp sentences) and provide 2-3 short bullet points.'
-      : 'Teach like a patient classroom teacher. Provide a substantial, well-structured explanation: start with prerequisites or intuition, define terms, explain the mechanism step by step, and give a worked example or relatable scenario. Include common confusion, a recap, and 4-6 useful key points. Avoid vague one-paragraph summaries.';
+      : 'Teach like a patient classroom teacher. Structure the "summary" clearly in point-wise format (numbered points 1., 2., 3. with short plain-text headings on separate lines): start with intuition/definition, explain the mechanism step by step, give a worked example or relatable scenario, mention common confusion, and end with a short recap. Put 4-6 crisp takeaways in "points".';
 
   return `You are an expert college tutor helping an MCA student.
 Topic to explain: ${target}
 Mode: ${mode} (${modeGuide})
 Language: ${language} (${langGuide})
 Length: ${length} (${lengthGuide})
+
+Formatting rule (VERY IMPORTANT): Write in clean plain text only. Do NOT use Markdown symbols like **, *, ###, ##, \`\`, or --- anywhere in your text. Use numbered points (1., 2., 3.) and plain line breaks for structure.
 
 ${contextText ? `Student's uploaded study notes context:\n"""\n${contextText}\n"""\nPrioritize accuracy with these notes.` : 'No document selected; explain from standard computer science / academic knowledge.'}
 
@@ -49,24 +66,24 @@ function validateExplanationPayload(data) {
   }
 
   return {
-    title: String(data.title || 'Concept Explanation').trim(),
-    summary: data.summary.trim(),
-    exampleLabel: String(data.exampleLabel || 'example').trim(),
+    title: stripMarkdownSymbols(data.title || 'Concept Explanation'),
+    summary: stripMarkdownSymbols(data.summary),
+    exampleLabel: stripMarkdownSymbols(data.exampleLabel || 'example'),
     exampleCode: String(data.exampleCode || '').trim(),
-    points: Array.isArray(data.points) ? data.points.map((p) => String(p).trim()).filter(Boolean) : [],
-    pros: Array.isArray(data.pros) ? data.pros.map((p) => String(p).trim()).filter(Boolean) : [],
-    cons: Array.isArray(data.cons) ? data.cons.map((c) => String(c).trim()).filter(Boolean) : [],
+    points: Array.isArray(data.points) ? data.points.map((p) => stripMarkdownSymbols(p)).filter(Boolean) : [],
+    pros: Array.isArray(data.pros) ? data.pros.map((p) => stripMarkdownSymbols(p)).filter(Boolean) : [],
+    cons: Array.isArray(data.cons) ? data.cons.map((c) => stripMarkdownSymbols(c)).filter(Boolean) : [],
   };
 }
 
 function buildSummaryPrompt({ documentName, summaryType, language = 'English', contextText }) {
   const schemaHint = {
     short: '{ "summary": "A concise 1-paragraph summary (4-6 sentences)" }',
-    detailed: '{ "summary": "A comprehensive multi-paragraph summary covering all major concepts" }',
-    unitWise: '{ "items": [{ "unit": "Unit/Section heading", "summary": "Key takeaways for this unit" }] }',
+    detailed: '{ "summary": "A comprehensive point-wise summary (numbered 1., 2., 3. with clear plain-text section titles) covering all major concepts" }',
+    unitWise: '{ "items": [{ "unit": "Unit/Section heading", "summary": "Point-wise key takeaways for this unit" }] }',
     definitions: '{ "items": [{ "term": "Key Term", "def": "Clear exam-ready definition" }] }',
     revisionPoints: '{ "points": ["High-yield revision bullet 1", "High-yield revision bullet 2"] }',
-    topicBreakdown: '{ "items": [{ "unit": "Topic name", "summary": "Focused breakdown of this topic" }] }',
+    topicBreakdown: '{ "items": [{ "unit": "Topic name", "summary": "Focused point-wise breakdown of this topic" }] }',
   }[summaryType] || '{ "summary": "Concise summary" }';
 
   const langGuide =
@@ -77,6 +94,7 @@ function buildSummaryPrompt({ documentName, summaryType, language = 'English', c
   return `Summarize the following study material: "${documentName}".
 Summary format requested: ${summaryType}.
 Language: ${language} (${langGuide})
+Formatting rule: Write in clean plain text only. Use numbered points (1., 2., 3.) for detailed explanations and NEVER use Markdown symbols like **, *, ###, ##, \`\`, or ---.
 
 Study material text:
 """
@@ -96,14 +114,14 @@ function validateSummaryPayload(data, summaryType) {
     if (!data.summary || typeof data.summary !== 'string') {
       throw new ApiError(502, 'AI summary text was missing. Please retry.');
     }
-    return { text: data.summary.trim() };
+    return { text: stripMarkdownSymbols(data.summary) };
   }
 
   if (summaryType === 'revisionPoints') {
     if (!Array.isArray(data.points) || data.points.length === 0) {
       throw new ApiError(502, 'AI revision points were empty. Please retry.');
     }
-    return { points: data.points.map((p) => String(p).trim()).filter(Boolean) };
+    return { points: data.points.map((p) => stripMarkdownSymbols(p)).filter(Boolean) };
   }
 
   if (summaryType === 'definitions') {
@@ -113,7 +131,7 @@ function validateSummaryPayload(data, summaryType) {
     return {
       items: data.items
         .filter((i) => i && i.term && i.def)
-        .map((i) => ({ term: String(i.term).trim(), def: String(i.def).trim() })),
+        .map((i) => ({ term: stripMarkdownSymbols(i.term), def: stripMarkdownSymbols(i.def) })),
     };
   }
 
@@ -124,7 +142,7 @@ function validateSummaryPayload(data, summaryType) {
   return {
     items: data.items
       .filter((i) => i && i.unit && i.summary)
-      .map((i) => ({ unit: String(i.unit).trim(), summary: String(i.summary).trim() })),
+      .map((i) => ({ unit: stripMarkdownSymbols(i.unit), summary: stripMarkdownSymbols(i.summary) })),
   };
 }
 
@@ -220,6 +238,7 @@ function validateFlashcardsPayload(data) {
 }
 
 module.exports = {
+  stripMarkdownSymbols,
   buildExplanationPrompt,
   validateExplanationPayload,
   buildSummaryPrompt,

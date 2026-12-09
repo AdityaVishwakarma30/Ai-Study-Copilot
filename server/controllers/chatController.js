@@ -8,6 +8,7 @@ const {
 const { retrieveRelevantChunks } = require('../services/rag/retrieval');
 const { resolveSelectedMaterials } = require('../services/documents/materialResolver');
 const { generateStructuredJson } = require('../services/ai/geminiClient');
+const { stripMarkdownSymbols } = require('../services/ai/studyPrompts');
 const { searchYouTubeResources } = require('../services/youtube/youtubeService');
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
@@ -226,8 +227,9 @@ Rules:
 1. If the student asks a subject/notes question, base your answer strictly on the Excerpts below. Do NOT invent facts outside the excerpts. If the answer is not in the excerpts (and they didn't solely ask for YouTube links), set "foundInNotes": false and clearly say it was not found in their uploaded notes.
 2. If the student asks for YouTube videos, playlists, or channels (or asks to learn a topic AND suggests videos), set "wantsYouTube": true and generate 1-3 focused YouTube search queries in "youtubeQueries" tailored to beginner-friendly tutorials and their preferred language (${userPreferredLang}, or Hindi/Hinglish/English if mentioned in the question).
 3. If the student asks for Hinglish, write "answer" in natural Hinglish; otherwise write in clear English.
-4. Teach like a patient, effective classroom teacher. For normal study questions, give a substantial, well-organized explanation: explain the idea in plain language, define important terms, walk through how/why it works, and include a relevant concrete example (worked steps or a small scenario). End with a short recap or one quick check-your-understanding question. Keep an explicitly requested short/marks answer concise.
-5. ${guidedInstruction || 'Answer the exact question and use a concrete example when it helps understanding.'} For guided teaching, select topics only from the uploaded excerpts, explain them fully, and do not just list headings.
+4. Teach like a patient, effective classroom teacher. For normal or detailed study questions, give a clear, point-wise explanation (use numbered points 1., 2., 3. with plain-text section titles): explain the idea in plain language, define important terms, walk through how/why it works, and include a relevant concrete example. End with a short recap or one quick check-your-understanding question. Keep an explicitly requested short/marks answer concise.
+5. Formatting rule (VERY IMPORTANT): Write "answer" in clean plain text only. Do NOT use Markdown symbols like **, *, ###, ##, \`\`, or --- anywhere in your answer.
+6. ${guidedInstruction || 'Answer the exact question and use a concrete example when it helps understanding.'} For guided teaching, select topics only from the uploaded excerpts, explain them fully, and do not just list headings.
 
 Excerpts:
 ${excerptsBlock}
@@ -316,7 +318,7 @@ Return strictly valid JSON:
     session: session._id,
     role: 'assistant',
     foundInNotes,
-    content: aiResult.answer.trim(),
+    content: stripMarkdownSymbols(aiResult.answer),
     sources,
     recommendations,
   });
