@@ -59,6 +59,7 @@ const register = asyncHandler(async (req, res) => {
   }
 
   const normalizedEmail = String(email).trim().toLowerCase();
+  console.log('[REGISTER] Checking existing user:', normalizedEmail);
   const existing = await User.findOne({ email: normalizedEmail }).select(
     '+emailVerificationLastSentAt'
   );
@@ -102,6 +103,8 @@ const register = asyncHandler(async (req, res) => {
     });
   }
 
+  console.log('[REGISTER] Creating new user...');
+
   const user = await User.create({
     name: String(name).trim(),
     email: normalizedEmail,
@@ -118,7 +121,7 @@ const register = asyncHandler(async (req, res) => {
   try {
     await sendOtpEmail({ to: user.email, name: user.name, otp });
   } catch (err) {
-    await User.deleteOne({ _id: user._id }).catch(() => {});
+    await User.deleteOne({ _id: user._id }).catch(() => { });
     throw err;
   }
 
@@ -318,7 +321,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
   } catch (err) {
     user.passwordResetTokenHash = undefined;
     user.passwordResetExpires = undefined;
-    await user.save().catch(() => {});
+    await user.save().catch(() => { });
     throw err;
   }
 
