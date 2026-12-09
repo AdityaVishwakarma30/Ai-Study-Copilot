@@ -19,6 +19,8 @@ const quizRoutes = require('./routes/quizRoutes');
 
 const app = express();
 
+app.set('trust proxy', 1);
+
 // Security & request parsing middleware
 app.use(helmet());
 app.use(
