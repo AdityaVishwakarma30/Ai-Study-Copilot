@@ -108,17 +108,28 @@ export function StudyUIProvider({ children }) {
   }, [loadWorkspaceData]);
 
   const registerUser = async (payload) => {
-    const res = await api.post('/auth/register', payload);
-    if (res.data.requiresVerification) {
-      showToast(res.data.message || 'Verification OTP sent to your email', 'blue');
-      return res.data;
+    console.log('[FRONTEND] Registration started');
+
+    try {
+      const res = await api.post('/auth/register', payload);
+
+      console.log('[FRONTEND] Registration response:', res.data);
+
+      if (res.data.requiresVerification) {
+        showToast(res.data.message || 'Verification OTP sent to your email', 'blue');
+        return res.data;
+      }
+
+      localStorage.setItem(TOKEN_KEY, res.data.token);
+      setUser(res.data.user);
+      setIsAuthenticated(true);
+      await loadWorkspaceData();
+      showToast('Account created — welcome!', 'sage');
+      return res.data.user;
+    } catch (err) {
+      console.error('[FRONTEND] Registration error:', err);
+      throw err;
     }
-    localStorage.setItem(TOKEN_KEY, res.data.token);
-    setUser(res.data.user);
-    setIsAuthenticated(true);
-    await loadWorkspaceData();
-    showToast('Account created — welcome!', 'sage');
-    return res.data.user;
   };
 
   const loginUser = async (payload) => {
