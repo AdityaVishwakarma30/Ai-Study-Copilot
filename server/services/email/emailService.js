@@ -31,16 +31,24 @@ function getTransporter() {
 
 async function sendEmail({ to, subject, html, text }) {
   const { transporter, fromAddress } = getTransporter();
+
   try {
-    await transporter.sendMail({
+    console.log('[EMAIL] Sending email to:', to);
+
+    const info = await transporter.sendMail({
       from: `"AI Study Copilot" <${fromAddress}>`,
       to,
       subject,
       html,
       text,
     });
+
+    console.log('[EMAIL] Email sent successfully:', info.messageId);
   } catch (err) {
+    console.error('[EMAIL] Sending failed:', err.message);
+
     if (err instanceof ApiError) throw err;
+
     throw new ApiError(
       502,
       'Could not send email right now. Please verify email configuration or try again shortly.'
